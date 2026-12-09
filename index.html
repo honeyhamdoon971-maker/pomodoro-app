@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مؤقت التركيز والمهام</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 { color: #2c3e50; font-size: 24px; margin-bottom: 10px; }
+        .timer-display {
+            font-size: 56px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        .controls button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            color: white;
+            transition: 0.2s;
+        }
+        .start-btn { background-color: #27ae60; }
+        .pause-btn { background-color: #f39c12; }
+        .reset-btn { background-color: #7f8c8d; }
+        .controls button:hover { opacity: 0.9; }
+        .todo-section { margin-top: 30px; text-align: right; }
+        .todo-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .add-btn {
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        ul { list-style: none; padding: 0; }
+        li {
+            background: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        li.completed { text-decoration: line-through; color: #95a5a6; }
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مؤقت التركيز (بومودورو)</h1>
+    <div class="timer-display" id="timer">25:00</div>
+    <div class="controls">
+        <button class="start-btn" onclick="startTimer()">ابدأ</button>
+        <button class="pause-btn" onclick="pauseTimer()">إيقاف مؤقت</button>
+        <button class="reset-btn" onclick="resetTimer()">إعادة</button>
+    </div>
+
+    <div class="todo-section">
+        <h3>قائمة المهام</h3>
+        <div class="todo-input">
+            <input type="text" id="taskInput" placeholder="أضف مهمة جديدة...">
+            <button class="add-btn" onclick="addTask()">إضافة</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
+    function updateDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        if (timerId !== null) return;
+        timerId = setInterval(() => {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateDisplay();
+            } else {
+                clearInterval(timerId);
+                timerId = null;
+                alert('انتهى وقت التركيز! خذ استراحة قصيرة.');
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerId);
+        timerId = null;
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        timeLeft = 25 * 60;
+        updateDisplay();
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const taskText = input.value.trim();
+        if (taskText === '') return;
+
+        const li = document.createElement('li');
+        li.innerHTML = `<span onclick="this.parentElement.classList.toggle('completed')">${taskText}</span>
+                        <button class="delete-btn" onclick="this.parentElement.remove()">حذف</button>`;
+        document.getElementById('taskList').appendChild(li);
+        input.value = '';
+    }
+</script>
+
+</body>
+</html>
